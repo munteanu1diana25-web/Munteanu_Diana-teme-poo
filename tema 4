@@ -1,0 +1,88 @@
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+class Melodie {
+private:
+	float durata = 0; // in minute
+
+public:
+	Melodie() {}
+
+	Melodie(float durata) {
+		this->durata = durata;
+	}
+
+	float getDurata() {
+		return this->durata;
+	}
+};
+
+class Playlist {
+private:
+	// 1:m
+	Melodie* melodii;
+	int nrMelodii;
+	string genMuzical;
+
+public:
+	Playlist(int nrM, string gen, float* durateMelodii) {
+		this->nrMelodii = nrM;
+		this->genMuzical = gen;
+		this->melodii = new Melodie[nrM];
+		for (int i = 0; i < nrM; i++) {
+			this->melodii[i] = Melodie(durateMelodii[i]);
+		}
+	}
+
+	Melodie& operator[](int index) {
+		if (index >= 0 && index < this->nrMelodii) {
+			return this->melodii[index];
+		}
+		else {
+			throw "Index-ul este in afara intervalului!";
+		}
+	}
+
+	string getGenMuzical() {
+		return this->genMuzical;
+	}
+
+	Playlist(const Playlist& p) {
+		this->nrMelodii = p.nrMelodii;
+		this->genMuzical = p.genMuzical;
+		if (p.melodii != nullptr) {
+			this->melodii = new Melodie[p.nrMelodii];
+			for (int i = 0; i < p.nrMelodii; i++) {
+				this->melodii[i] = p.melodii[i];
+			}
+		}
+		else {
+			this->melodii = nullptr;
+		}
+	}
+
+	~Playlist() {
+		if (this->melodii != nullptr) {
+			delete[] this->melodii;
+		}
+	}
+};
+
+int main() {
+	float* durate = new float[2] {3.45f, 4.15f};
+	Playlist p1(2, "Rock Clasic", durate);
+	
+	cout << endl << "Durata primei melodii din playlist-ul " << p1.getGenMuzical() 
+		 << " este de " << p1[0].getDurata() << " minute.";
+
+	delete[] durate;
+
+	Playlist p2 = p1;
+
+	cout << endl << "Durata celei de-a doua melodii din playlist-ul " << p2.getGenMuzical() 
+		 << " este de " << p2[1].getDurata() << " minute.";
+
+	return 0;
+}
