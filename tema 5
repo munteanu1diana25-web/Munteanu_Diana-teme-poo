@@ -1,0 +1,88 @@
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+class Produs {
+private:
+	double greutate = 0; // in kg
+
+public:
+	Produs() {}
+
+	Produs(double greutate) {
+		this->greutate = greutate;
+	}
+
+	double getGreutate() {
+		return this->greutate;
+	}
+};
+
+class Comanda {
+private:
+	// 1:m
+	Produs* produse;
+	int nrProduse;
+	string numeClient;
+
+public:
+	Comanda(int nrP, string client, double* greutatiProduse) {
+		this->nrProduse = nrP;
+		this->numeClient = client;
+		this->produse = new Produs[nrP];
+		for (int i = 0; i < nrP; i++) {
+			this->produse[i] = Produs(greutatiProduse[i]);
+		}
+	}
+
+	Produs& operator[](int index) {
+		if (index >= 0 && index < this->nrProduse) {
+			return this->produse[index];
+		}
+		else {
+			throw "Index-ul este in afara intervalului!";
+		}
+	}
+
+	string getNumeClient() {
+		return this->numeClient;
+	}
+
+	Comanda(const Comanda& c) {
+		this->nrProduse = c.nrProduse;
+		this->numeClient = c.numeClient;
+		if (c.produse != nullptr) {
+			this->produse = new Produs[c.nrProduse];
+			for (int i = 0; i < c.nrProduse; i++) {
+				this->produse[i] = c.produse[i];
+			}
+		}
+		else {
+			this->produse = nullptr;
+		}
+	}
+
+	~Comanda() {
+		if (this->produse != nullptr) {
+			delete[] this->produse;
+		}
+	}
+};
+
+int main() {
+	double* greutati = new double[4] {1.5, 0.8, 12.0, 3.2};
+	Comanda c1(4, "Popescu Ion", greutati);
+	
+	cout << endl << "Greutatea primului produs comandat de " << c1.getNumeClient() 
+		 << " este de " << c1[0].getGreutate() << " kg.";
+
+	delete[] greutati;
+
+	Comanda c2 = c1;
+
+	cout << endl << "Greutatea celui de-al treilea produs comandat de " << c2.getNumeClient() 
+		 << " este de " << c2[2].getGreutate() << " kg.";
+
+	return 0;
+}
