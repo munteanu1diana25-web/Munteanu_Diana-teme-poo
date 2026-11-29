@@ -1,0 +1,88 @@
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+class Carte {
+private:
+	int nrPagini = 0;
+
+public:
+	Carte() {}
+
+	Carte(int nrPagini) {
+		this->nrPagini = nrPagini;
+	}
+
+	int getNrPagini() {
+		return this->nrPagini;
+	}
+};
+
+class Biblioteca {
+private:
+	// 1:m
+	Carte* carti;
+	int nrCarti;
+	string numeBiblioteca;
+
+public:
+	Biblioteca(int nrC, string nume, int* paginiCarti) {
+		this->nrCarti = nrC;
+		this->numeBiblioteca = nume;
+		this->carti = new Carte[nrC];
+		for (int i = 0; i < nrC; i++) {
+			this->carti[i] = Carte(paginiCarti[i]);
+		}
+	}
+
+	Carte& operator[](int index) {
+		if (index >= 0 && index < this->nrCarti) {
+			return this->carti[index];
+		}
+		else {
+			throw "Index-ul este in afara intervalului!";
+		}
+	}
+
+	string getNumeBiblioteca() {
+		return this->numeBiblioteca;
+	}
+
+	Biblioteca(const Biblioteca& b) {
+		this->nrCarti = b.nrCarti;
+		this->numeBiblioteca = b.numeBiblioteca;
+		if (b.carti != nullptr) {
+			this->carti = new Carte[b.nrCarti];
+			for (int i = 0; i < b.nrCarti; i++) {
+				this->carti[i] = b.carti[i];
+			}
+		}
+		else {
+			this->carti = nullptr;
+		}
+	}
+
+	~Biblioteca() {
+		if (this->carti != nullptr) {
+			delete[] this->carti;
+		}
+	}
+};
+
+int main() {
+	int* pagini = new int[3] {120, 345, 210};
+	Biblioteca b1(3, "Biblioteca Centrala", pagini);
+	
+	cout << endl << "Prima carte din " << b1.getNumeBiblioteca() 
+		 << " are " << b1[0].getNrPagini() << " pagini.";
+
+	delete[] pagini;
+
+	Biblioteca b2 = b1;
+
+	cout << endl << "A treia carte din " << b2.getNumeBiblioteca() 
+		 << " are " << b2[2].getNrPagini() << " pagini.";
+
+	return 0;
+}
