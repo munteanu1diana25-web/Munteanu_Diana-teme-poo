@@ -1,0 +1,92 @@
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+class Produs {
+private:
+	float pret = 0;
+
+public:
+	Produs() {}
+
+	Produs(float pret) {
+		this->pret = pret;
+	}
+
+	float getPret() {
+		return this->pret;
+	}
+};
+
+class Comanda {
+private:
+	// 1:1
+	// Produs produs;
+
+	// 1:m
+	Produs* produse;
+	int nrProduse;
+	string furnizor;
+
+public:
+	Comanda(int nrP, string furn, float* preturi) {
+		this->nrProduse = nrP;
+		this->furnizor = furn;
+		this->produse = new Produs[nrP];
+		for (int i = 0; i < nrP; i++) {
+			this->produse[i] = Produs(preturi[i]);
+		}
+	}
+
+	Produs& operator[](int index) {
+		if (index >= 0 && index < this->nrProduse) {
+			return this->produse[index];
+		}
+		else {
+			throw "Index-ul este in afara intervalului!";
+		}
+	}
+
+	string getFurnizor() {
+		return this->furnizor;
+	}
+
+	Comanda(const Comanda& c) {
+		this->nrProduse = c.nrProduse;
+		this->furnizor = c.furnizor;
+		if (c.produse != nullptr) {
+			this->produse = new Produs[c.nrProduse];
+			for (int i = 0; i < c.nrProduse; i++) {
+				this->produse[i] = c.produse[i];
+			}
+		}
+		else {
+			this->produse = nullptr;
+		}
+	}
+
+	~Comanda() {
+		if (this->produse != nullptr) {
+			delete[] this->produse;
+		}
+	}
+};
+
+int main() {
+	float* preturi = new float[2] {120.5f, 340.0f};
+	Comanda c1(2, "eMAG", preturi);
+	cout << endl << "Pretul primului produs din comanda de la "
+		<< c1.getFurnizor() << " este de "
+		<< c1[0].getPret() << " lei.";
+
+	delete[] preturi;
+
+	Comanda c2 = c1;
+
+	cout << endl << "Pretul pentru al doilea produs din comanda de la "
+		<< c2.getFurnizor() << " este de "
+		<< c2[1].getPret() << " lei.";
+
+	return 0;
+}
