@@ -1,0 +1,96 @@
+#include<iostream>
+#include<string>
+#include<fstream>
+#include<cstring>
+
+using namespace std;
+
+class Restaurant {
+private:
+	string nume = "Necunoscut";
+	char* adresa = nullptr;
+	int nrMese = 0;
+	bool areTerasa = true;
+
+public:
+	Restaurant() {}
+
+	Restaurant(string nume, const char* adresa,
+		int nrMese, bool areTerasa) {
+		this->areTerasa = areTerasa;
+		this->nrMese = nrMese;
+		this->nume = nume;
+
+		this->adresa = new char[strlen(adresa) + 1];
+		strcpy_s(this->adresa, strlen(adresa) + 1, adresa);
+	}
+
+	~Restaurant() {
+		if (this->adresa != nullptr) {
+			delete[] this->adresa;
+		}
+	}
+
+	Restaurant(const Restaurant& copie) {
+		this->areTerasa = copie.areTerasa;
+		this->nume = copie.nume;
+		this->nrMese = copie.nrMese;
+
+		if (copie.adresa != nullptr) {
+			this->adresa = new char[strlen(copie.adresa) + 1];
+			memcpy(this->adresa, copie.adresa, strlen(copie.adresa) + 1);
+		}
+		else {
+			this->adresa = nullptr;
+		}
+	}
+
+	friend void operator<<(ostream& out, Restaurant r) {
+		out << endl << "Nr mese: " << r.nrMese;
+		out << endl << "Nume: " << r.nume;
+		out << endl << (r.areTerasa ? "Are terasa" : "Nu are terasa");
+		out << endl << (r.adresa != nullptr ? "Adresa: " + string(r.adresa) : "Adresa default");
+	}
+
+	friend void operator<<(fstream& outFile, Restaurant r) {
+		outFile << r.nrMese << endl;
+		outFile << r.nume << endl;
+		outFile << r.areTerasa << endl;
+		outFile << r.adresa << endl;
+	}
+
+	friend void operator>>(ifstream& inFile, Restaurant& r) {
+		inFile >> r.nrMese;
+		inFile >> r.nume;
+		inFile >> r.areTerasa;
+
+		if (r.adresa != nullptr) {
+			delete[] r.adresa;
+			r.adresa = nullptr;
+		}
+
+		char buffer[30];
+		inFile >> buffer;
+
+		r.adresa = new char[strlen(buffer) + 1];
+		strcpy_s(r.adresa, strlen(buffer) + 1, buffer);
+	}
+
+};
+
+void main() {
+
+	Restaurant rest("Trattoria", "CaleaVictoriei", 25, true);
+
+	fstream fileStream("Restaurant.txt", ios::out);
+	fileStream << rest;
+	fileStream.close();
+
+	Restaurant restCopie;
+	cout << restCopie;
+	ifstream inputFileStream("Restaurant.txt", ios::in);
+	inputFileStream >> restCopie;
+	inputFileStream.close();
+
+	cout << restCopie;
+}
